@@ -355,13 +355,21 @@ Maximum 3 slides. Use this structure:
 
 ### File Type Instructions
 
+**Save Location (configured on first use, then remembered)**
+The assets folder is user-specific and stored in memory, never hardcoded in this file.
+
+- Check memory for a `pdu_assets_folder.md` entry. If it exists and the folder it names still exists, save there without asking.
+- If no memory entry exists (first asset save), or the recorded folder has been deleted: before generating the file, ask the user where PDU knowledge assets should be saved, suggesting a sensible default such as a `PDU_Claims` folder in their main workspace (for example, `~/Documents/PDU_Claims/`). Create the chosen folder if needed, then record it in memory as `pdu_assets_folder.md` (type: reference, body = the absolute path) and add a pointer line to `MEMORY.md`.
+
+Name files `PDU_<short-content-slug>_<YYYY-MM-DD>.<ext>` (for example, `PDU_agile-metrics-webinar_2026-07-12.pdf`) so assets sort chronologically and never collide.
+
 **Markdown (.md)**
-Write the asset as a clean Markdown document. Use headers, tables, and minimal prose. Save to the workspace folder.
+Write the asset as a clean Markdown document. Use headers, tables, and minimal prose. Save to the configured assets folder.
 
 **PDF (.pdf)**
-Read the pdf SKILL.md before building. Generate the asset as a well-formatted PDF. Save to the workspace folder.
+Read the pdf SKILL.md before building. Generate the asset as a well-formatted PDF. Save to the configured assets folder.
 
 **PowerPoint (.pptx)**
-Read the pptx SKILL.md before building. Create the presentation with no more than 3 slides. Save to the workspace folder.
+Read the pptx SKILL.md before building. Create the presentation with no more than 3 slides. Save to the configured assets folder.
 
-After generating the file, provide a direct link to it in the workspace folder.
+After generating the file, provide a direct link to the saved file in the configured assets folder.
