@@ -1,3 +1,15 @@
+---
+name: capture-prompt
+description: >
+  Save, version, and publish an LLM prompt as a structured Markdown file in the
+  current project, then commit and push it to the configured git remote. Collects
+  title, version, intended use, original prompt, tool used, modified prompt, and
+  tags one field at a time, with tag validation and readability cleanup. This
+  skill is user-invoked only: run it with /capture-prompt when you want to
+  capture a prompt. It is never triggered automatically.
+disable-model-invocation: true
+---
+
 Capture a prompt into a personal LLM prompt collection.
 
 Follow these steps exactly:

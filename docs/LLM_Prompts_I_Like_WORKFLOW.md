@@ -1,5 +1,7 @@
 # LLM Prompts I Like — Workflow Documentation
 
+> **Historical note (July 2026):** This document records a build from when Claude Code kept slash commands in a separate `.claude/commands/` directory. Slash commands have since been merged into the skills system (see the [Claude Code skills documentation](https://code.claude.com/docs/en/skills)), and this repo now ships everything under `skills/`. The steps below are preserved as originally written, including references to `/create-prompt`, a command that was never published in this repo.
+
 ---
 
 ## Executive Overview

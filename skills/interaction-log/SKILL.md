@@ -1,6 +1,12 @@
 ---
-description: Append a summary of the current work session (prompts + changes) to Interaction-Log.html at your workspace root, grouped by folder and date.
+name: interaction-log
+description: >
+  Append a summary of the current work session (prompts + changes) to
+  Interaction-Log.html at your workspace root, grouped by folder and date.
+  This skill is user-invoked only: run /interaction-log at the end of a
+  session, optionally with a note. It is never triggered automatically.
 argument-hint: [optional note to include with the entry]
+disable-model-invocation: true
 ---
 
 # /interaction-log — append this session to the Interaction Log
