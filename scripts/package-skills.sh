@@ -4,8 +4,9 @@
 #
 # A .skill bundle is just a zip of the skill's folder (paths rooted at
 # <name>/SKILL.md) so an individual can download one file and unzip it into
-# their .claude/skills/ directory. Folders are the source of truth; run this
-# whenever a skill changes so the bundles stay in sync.
+# their .claude/skills/ directory, where it becomes the /<name> slash command.
+# Folders are the source of truth; run this whenever a skill changes so the
+# bundles stay in sync.
 #
 # Usage:  scripts/package-skills.sh        # from the repo root
 
