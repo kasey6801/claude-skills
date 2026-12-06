@@ -264,7 +264,7 @@ Add an optional note that gets folded into the change summary:
 
 ### How it works
 
-- The log lives at `Interaction-Log.html` at your workspace root, the top-level folder you run Claude Code from. On first run the skill creates it from a built-in template (warm "field guide" styling, light and dark themes, expand and collapse controls).
+- The log lives at `Interaction-Log.html` at your workspace root, the top-level folder you run Claude Code from. On first run the skill creates it from a built-in template (Royal violet "field guide" styling, light and dark themes, expand and collapse controls).
 - Entries are grouped by folder, then by date, newest first. Re-logging the same folder on the same day appends to that day's entry, a new day prepends a new dated section, and a new folder is inserted at the top.
 - Everything stays local and self-contained. The skill does not commit or push; version control is left to you.
 
