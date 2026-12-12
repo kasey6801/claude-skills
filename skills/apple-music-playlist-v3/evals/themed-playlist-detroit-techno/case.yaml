@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: themed-playlist-detroit-techno
+expected_outcome: |
+  Proposes three names in the YYYY Claude THEME format, plans about 15 lineage-ordered tracks, checks library coverage cheaply, resolves the whole list in one catalog call, gets the go-ahead before writing, then creates the playlist and adds every track in one batched call with auto_add, verifies once, and closes with a short historical narrative.

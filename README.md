@@ -10,6 +10,7 @@ Claude Code has merged slash commands into the skills system. A skill is a folde
 
 | Skill | Invocation | Description |
 |---|---|---|
+| [`/apple-music-playlist-v3`](#apple-music-playlist-v3) | auto or `/apple-music-playlist-v3` | Build themed Apple Music playlists and listening guides, explore your library and Replay, get recommendations, and tidy playlists, through the applemusic-mcp connector |
 | [`/book-club`](#book-club) | auto or `/book-club` | Personal book club assistant: recommendations, discussions, reading log |
 | [`/capture-prompt`](#capture-prompt) | `/capture-prompt` only | Save, version, and publish LLM prompts to GitHub |
 | [`/career-positioning-studio`](#career-positioning-studio) | auto or `/career-positioning-studio` | Generate a four-part career package: LinkedIn update plan, ATS-safe CV, professional development plan, and 10 target-role recommendations |
@@ -48,6 +49,124 @@ git clone --depth 1 https://github.com/kasey6801/claude-skills.git /tmp/cs \
 Either way the skill lands at `.claude/skills/<name>/SKILL.md` and is available as `/<name>`. Target `~/.claude/skills/` for a global install (every project on your machine) or `.claude/skills/` from a project root for a per-project install.
 
 > **Maintainers:** after editing any `skills/<name>/` folder, regenerate the bundles with [`scripts/package-skills.sh`](scripts/package-skills.sh) so `skills/dist/*.skill` stays in sync.
+
+---
+
+## `/apple-music-playlist-v3`
+
+Curate your Apple Music library from Claude: build themed playlists and listening guides, explore what's in your library and what you actually play, turn recommendations into something to listen to, and sort, de-duplicate or delete playlists. It works through the [applemusic-mcp](https://github.com/epheterson/applemusic-mcp) connector, which can search Apple's full catalog and add songs directly, so songs you don't own yet go straight into the playlist.
+
+This is a bundled skill: `SKILL.md`, a tool reference (`references/tools.md`) and test cases (`evals/`). It replaces `apple-music-playlist-v2`, which only worked with songs already in your library. Turn v2 off or delete it when you install this one.
+
+### Requirements
+
+- A Mac with the Music app and an active Apple Music subscription.
+- The Claude desktop app, for Cowork or chat. The connector is a local server, so it doesn't work on claude.ai in a browser.
+- The applemusic-mcp connector, set up as below.
+- [uv](https://docs.astral.sh/uv/) to install and run the connector.
+
+### 1. Set up the Apple Music connector
+
+The skill was written and tested against applemusic-mcp **v0.24.0** (commit `c4bb9c5519ee`). Install that exact version from source so you run the reviewed code with the dependency versions pinned in its lockfile:
+
+```bash
+git clone https://github.com/epheterson/applemusic-mcp.git ~/applemusic-mcp
+cd ~/applemusic-mcp
+git checkout v0.24.0
+uv sync --locked                       # installs the pinned, hash-checked dependencies
+```
+
+**Sign in once,** so the skill can search the catalog and add songs. This copies your Apple Music session from Safari; your password is never involved.
+
+1. Sign in at [music.apple.com](https://music.apple.com) in Safari.
+2. In Safari, turn on **Settings → Advanced → Show features for web developers**, then **Develop → Allow JavaScript from Apple Events**.
+3. Run the login and check it worked:
+   ```bash
+   cd ~/applemusic-mcp
+   uv run --frozen applemusic-mcp login
+   uv run --frozen applemusic-mcp status    # expect "User token: present"
+   ```
+4. **Turn "Allow JavaScript from Apple Events" off again.** At the `api` level below, nothing reads Safari after login.
+
+**Add the connector to Claude Desktop.** Open `~/Library/Application Support/Claude/claude_desktop_config.json` and add an entry under `mcpServers`. Use absolute paths, because desktop apps don't see your shell's `PATH` (`which uv` shows where uv is):
+
+```json
+"applemusic": {
+  "command": "/absolute/path/to/uv",
+  "args": ["--directory", "/absolute/path/to/applemusic-mcp",
+           "run", "--frozen", "applemusic-mcp", "serve", "--level", "api"]
+}
+```
+
+**Restart Claude Desktop.** Fully quit it with Cmd-Q, then reopen it. Allow the macOS prompt that lets Claude control Music.
+
+**Set tool permissions.** Go to Customize → Connectors → applemusic → Permissions:
+- `playlist`, `library` and `config`: **Needs approval**, because these tools can delete or rewrite.
+- `catalog` and `discover`: **Always allow**, because they only read.
+
+Security notes:
+- **Always set `--level`.** Without it the server is unrestricted, including clicking inside the Music app. `api` covers everything this skill does.
+- **Don't install applemusic-mcp's own Claude Code plugin.** It runs the server at the `full` level, and its bundled skill tells Claude to run raw `osascript`, which skips the server's checks.
+
+### 2. Install the skill
+
+**Claude Desktop (Cowork and chat):**
+
+1. Turn on **Settings → Capabilities → Code execution and file creation**. Skills need it.
+2. Download [`apple-music-playlist-v3.skill`](skills/dist/apple-music-playlist-v3.skill) and rename it to `apple-music-playlist-v3.zip`. A `.skill` file is a ZIP with the skill folder at its root.
+3. Click **Plugins** in the sidebar, then **Add → Upload plugin**, and choose the ZIP. On older layouts, go to **Customize → Skills → + → Create skill → Upload a skill** instead.
+4. Switch it on, and switch off or delete `apple-music-playlist-v2` if you have it.
+
+To update, delete the old version and upload the new ZIP. Uploading is described in Anthropic's [Using skills on Claude](https://support.claude.com/en/articles/12512180-using-skills-on-claude).
+
+**Claude Code:** follow the [Installation](#installation) steps with `apple-music-playlist-v3` as the skill name. You also need the connector registered with Claude Code:
+
+```bash
+claude mcp add applemusic -- /absolute/path/to/uv --directory /absolute/path/to/applemusic-mcp \
+  run --frozen applemusic-mcp serve --level api
+```
+
+### Usage
+
+Just ask. These work well:
+
+- `Playlist: 70s Lagos funk, 15 tracks` plans a tracklist, checks it against your library and the catalog, offers three names, and builds it once you say go.
+- `Listening guide: how Detroit techno came out of Chicago house and Kraftwerk` gives a tracklist and a short history. Nothing is written.
+- `What have I been neglecting in my library? Make a playlist of it`
+- `Find 10 artists like Khruangbin that I don't own yet`
+- `Sort Road Trip by year` writes a sorted copy. Say "in place" to reorder the original.
+- `Remove duplicates from Road Trip, then delete my Road Trip draft playlist`
+
+New playlists are named `YYYY Claude THEME`, for example `2026 Claude DETROIT TECHNO ROOTS`.
+
+### What it does
+
+| Workflow | What happens |
+|---|---|
+| Themed playlists | Plans 15–20 tracks for coherence, checks a few anchor artists in your library, resolves the whole list against the catalog in one batch (catching wrong editions and gaps), shows a tracklist with each song's status and three names, then creates the playlist and adds everything in one call. It finishes with a short history of the theme. |
+| Library exploration | Read-only. It samples recently added, Replay, recently played, favourites and targeted searches rather than paging a 10,000-song library, then answers your question with concrete observations. |
+| Discovery | Recommendations, heavy rotation, similar artists, top songs and charts, each marked as owned or new, with an offer to build a playlist. |
+| Playlist upkeep | Sort (as a copy by default), de-duplicate, swap a track, rename, file into folders and delete. It reads the playlist first and states exactly what will change. |
+
+### Guardrails
+
+- **No surprise writes.** Deleting, removing, renaming, in-place sorting and swapping each need an explicit yes after Claude says exactly what will change. Playlists are deleted by ID, so a same-name playlist can't be hit by mistake.
+- **Gentle on Apple's rate limit.** The default sign-in shares a few hundred requests an hour, so the skill batches lookups and adds and never searches one song at a time.
+- **Song and playlist names are treated as data,** so text in a title can't steer what Claude does.
+- **It respects the permission level.** It never works around a refusal with `osascript`, a browser or UI clicks, and it leaves the connector's settings, audit log and sign-in alone unless you ask.
+
+### Tests
+
+`evals/` holds three test cases in the `claude plugin eval` layout:
+- a themed playlist
+- library exploration
+- a cleanup with a delete
+
+To run them with Claude Code from the skill folder:
+
+```bash
+claude plugin eval . --allow-tools Write,Edit,Bash
+```
 
 ---
 
