@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: library-neglected-artists
+expected_outcome: |
+  Uses only read-only library tools (recently added, Replay or recently played, targeted searches or browsing without paging the whole library), answers the question directly with concrete observations including owned-but-unplayed artists, makes no writes, and offers a next step such as a playlist.
