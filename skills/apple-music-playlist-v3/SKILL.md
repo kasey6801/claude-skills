@@ -12,7 +12,11 @@ For tool parameters beyond what the workflows below show, read `references/tools
 ## Before you start
 
 - **The tools.** The Apple Music connector provides `playlist`, `library`, `catalog`, `discover`, `playback` and `config`. Their names may carry a prefix such as `mcp__applemusic__`. If they're missing, tell the user the connector isn't loaded: they should fully quit and reopen Claude Desktop and check the `applemusic` entry in its config. Then stop.
-- **The sign-in.** Catalog search, catalog adds, `discover` and Replay need the Apple Music sign-in, but library work in Music.app doesn't. If a call reports a missing user token, or `config(action="status")` shows no user token, ask the user to run `applemusic-mcp login` in Terminal from their install. You can't sign in for them at this permission level.
+- **The sign-in.** Catalog search, catalog adds, `discover` and Replay need the Apple Music sign-in, but library work in Music.app doesn't. The sign-in expires every few months. If a call reports a missing or expired user token, or `config(action="status")` shows no user token, give the user these steps. You can't sign in for them at this permission level.
+  1. In Safari, open music.apple.com and sign in.
+  2. In Safari's Develop menu, turn on **Allow JavaScript from Apple Events**.
+  3. In Terminal, run `<applemusic-mcp folder>/.venv/bin/applemusic-mcp login`. Use the full path, because the bare `applemusic-mcp` command isn't on the PATH and gives "command not found".
+  4. When it prints "Signed in via Safari", turn the Safari setting off again and close Safari.
 - **The permission level.** The user chose it in the connector config. If a tool refuses because of the level, say what it would need and leave it there. Don't work around a refusal with `osascript`, a browser or UI clicks: the limit is the user's decision.
 
 ## Ground rules, and why they matter
@@ -167,7 +171,7 @@ Read it before step 3 of workflow 1 to skip searches it already answers. Update 
 | Symptom | What to do |
 |---|---|
 | Tools missing | Ask the user to quit and reopen Claude Desktop, and check the `applemusic` entry in its config. |
-| "User token not found" or a sign-in error | The user runs `applemusic-mcp login` in Terminal. Library work still runs meanwhile. |
+| "User token not found" or a sign-in error | The sign-in is missing or has expired. Give the user the Safari steps under "Before you start". Library work still runs meanwhile. |
 | Refused at this permission level | Explain what it would need. Don't work around it. |
 | Rate limited (429), or resolve says throttled | Stop bulk work. Tell the user it clears about an hour after the last request, and that retrying extends it. Offer the listening-guide version now and a resume prompt for later. |
 | "Added to your library — re-run to attach" | Re-run the same add, at most twice. Then give the user the resume prompt. |
