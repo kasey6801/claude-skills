@@ -60,7 +60,7 @@ This is a bundled skill: `SKILL.md`, a tool reference (`references/tools.md`) an
 
 ### Requirements
 
-- A Mac with the Music app and an active Apple Music subscription.
+- macOS with the Music app, Safari and an active Apple Music subscription. These instructions cover macOS and Safari only.
 - The Claude desktop app, for Cowork or chat. The connector is a local server, so it doesn't work on claude.ai in a browser.
 - The applemusic-mcp connector, set up as below.
 - [uv](https://docs.astral.sh/uv/) to install and run the connector.
@@ -76,17 +76,22 @@ git checkout v0.24.0
 uv sync --locked                       # installs the pinned, hash-checked dependencies
 ```
 
-**Sign in once,** so the skill can search the catalog and add songs. This copies your Apple Music session from Safari; your password is never involved.
+**Sign in through Safari.** The skill needs this to search the catalog and add songs. The login copies your Apple Music session from Safari; your password is never involved.
 
-1. Sign in at [music.apple.com](https://music.apple.com) in Safari.
-2. In Safari, turn on **Settings → Advanced → Show features for web developers**, then **Develop → Allow JavaScript from Apple Events**.
-3. Run the login and check it worked:
+*One-time setup:* in Safari, go to **Settings → Advanced** and turn on **Show features for web developers**. This adds the **Develop** menu.
+
+*Sign in.* Do this the first time, and again whenever the sign-in expires, which happens every few months:
+
+1. In Safari, open [music.apple.com](https://music.apple.com) and sign in.
+2. In the **Develop** menu, turn on **Allow JavaScript from Apple Events**.
+3. In Terminal, run:
    ```bash
-   cd ~/applemusic-mcp
-   uv run --frozen applemusic-mcp login
-   uv run --frozen applemusic-mcp status    # expect "User token: present"
+   ~/applemusic-mcp/.venv/bin/applemusic-mcp login
    ```
-4. **Turn "Allow JavaScript from Apple Events" off again.** At the `api` level below, nothing reads Safari after login.
+   Use the full path. The bare `applemusic-mcp` command isn't on your `PATH` with this install, and gives "command not found".
+4. When it prints **"Signed in via Safari"**, turn **Allow JavaScript from Apple Events** off again and close Safari. Nothing needs the setting until your next sign-in.
+
+To check the sign-in at any time, run `~/applemusic-mcp/.venv/bin/applemusic-mcp status`, which should show "User token: present". When the sign-in expires, Claude reports a missing or expired user token. Repeat steps 1–4 to fix it.
 
 **Add the connector to Claude Desktop.** Open `~/Library/Application Support/Claude/claude_desktop_config.json` and add an entry under `mcpServers`. Use absolute paths, because desktop apps don't see your shell's `PATH` (`which uv` shows where uv is):
 

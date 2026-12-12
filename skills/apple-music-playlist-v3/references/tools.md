@@ -132,6 +132,6 @@ Prefer catalog IDs from `resolve` or `discover`. They avoid wrong-edition matche
 
 - The `queue` tool (Up Next) and the Safari or Chrome web players. These need `--level web`.
 - Clicking inside Music.app. This needs `--allow-ui`.
-- Signing in from the assistant (`config(action="signin")`). The user runs `applemusic-mcp login` in Terminal instead.
+- Signing in from the assistant (`config(action="signin")`). Instead, the user signs in at music.apple.com in Safari, turns on Develop → Allow JavaScript from Apple Events, and runs `<applemusic-mcp folder>/.venv/bin/applemusic-mcp login` in Terminal. They turn the setting off again afterwards.
 
 If a request needs one of these, say so and leave it. The user chose the level.
