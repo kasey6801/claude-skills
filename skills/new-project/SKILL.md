@@ -2,7 +2,7 @@
 name: new-project
 description: >
   Guides the user through setting up a new software project following the Project
-  Process Guide (v1.2), or assists with ongoing project workflows including backlog
+  Process Guide (v1.3), or assists with ongoing project workflows including backlog
   management, QC checks, and design-first phases.
   TRIGGER when: user wants to start a new project, asks about project setup or
   structure, wants to add a backlog item with priority, wants to run a QC check,
@@ -11,19 +11,19 @@ description: >
   unrelated to project setup or process management.
 ---
 
-# Project Process Skill (v1.2)
+# Project Process Skill (v1.3)
 
-This skill implements the workflow from the Claude Code Project Process Guide v1.2.
+This skill implements the workflow from the Claude Code Project Process Guide v1.3.
 
-Change from the guide (2026-12-13): GitHub access uses the `gh` login stored in the macOS keychain. Steps 5 and 8 no longer create or use a classic personal access token (PAT). All classic PATs were revoked on 2026-12-13. The guide v1.2 still describes the old token steps; follow this skill instead.
+GitHub access (since 2026-12-13): the `gh` login stored in the macOS keychain. Steps 5 and 8 do not create or use a classic personal access token (PAT); all classic PATs were revoked on 2026-12-13. Guide v1.3 matches these steps. Guides v1.1 and v1.2 still describe the old token steps and are marked superseded.
 
 When invoked, ask the user which mode they need:
 
 > "Which workflow would you like?
-> A — Set up a new project
-> B — Add an item to the backlog
-> C — Run a QC check
-> D — Run a design-first phase (Step 0)"
+> A -- Set up a new project
+> B -- Add an item to the backlog
+> C -- Run a QC check
+> D -- Run a design-first phase (Step 0)"
 
 Wait for the user's response before proceeding.
 
@@ -119,7 +119,7 @@ sessions from re-proposing rejected approaches.*
 ## Feature Design Documents
 
 *Append Step 0 design documents here as features are designed. Use the feature name
-and date as a heading (e.g., ### Auth Module — 2026-05-22). For large documents,
+and date as a heading (e.g., ### Auth Module -- 2026-05-22). For large documents,
 summarise here and save the full text as a named file in the project root
 (e.g., DESIGN_auth-module.md) with a link from this section.*
 ```
@@ -402,7 +402,7 @@ These rules apply throughout every session using this skill:
 
 **Timestamps:** Update the `**Last updated:**` header on every file touched.
 
-**Credentials:** Never ask the user to paste a token into chat. Reference `$VARIABLE_NAME` from `.env`. Never embed a token in a git remote URL — use a clean HTTPS remote; git transport is authenticated by the `gh` credential helper (keychain).
+**Credentials:** Never ask the user to paste a token into chat. Reference `$VARIABLE_NAME` from `.env`. Never embed a token in a git remote URL; use a clean HTTPS remote, because git transport is authenticated by the `gh` credential helper (keychain).
 
 **GitHub authentication (starting a new project):** Use a clean HTTPS remote for git; authentication is handled automatically by the `gh` credential helper (no token in the URL). Create repositories and releases with `gh repo create` and `gh release create`, using the gh login. Never create a classic personal access token. Add a fine-grained, expiring, gitignored `.env` token only if the project's own code calls the GitHub API.
 
