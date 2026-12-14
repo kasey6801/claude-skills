@@ -15,6 +15,8 @@ description: >
 
 This skill implements the workflow from the Claude Code Project Process Guide v1.2.
 
+Change from the guide (2026-12-13): GitHub access uses the `gh` login stored in the macOS keychain. Steps 5 and 8 no longer create or use a classic personal access token (PAT). All classic PATs were revoked on 2026-12-13. The guide v1.2 still describes the old token steps; follow this skill instead.
+
 When invoked, ask the user which mode they need:
 
 > "Which workflow would you like?
@@ -200,11 +202,12 @@ Create `.env` at the project root with:
 ```
 # [Project Name] -- local credentials
 # Never commit this file. Never share its contents.
-
-GITHUB_TOKEN=your_token_here
+# Git and GitHub repo creation use the gh login (keychain); no GitHub token is needed here.
 ```
 
-Remind the user: *"Replace 'your_token_here' with your GitHub Personal Access Token. Generate one at github.com > Settings > Developer settings > Personal access tokens. The token never goes in chat -- always reference it as $GITHUB_TOKEN."*
+Then run `chmod 600 .env` so only the user's account can read it.
+
+Do not add a GitHub token. Remind the user: *"GitHub access for this project uses your gh login (run `gh auth login` once in a terminal; it is stored in the macOS keychain). Do not create a classic personal access token. Add a GitHub token to .env only if this project's own code calls the GitHub API, and then use a fine-grained token limited to this repository, with an expiry date, referenced as $GITHUB_TOKEN. A token never goes in chat."*
 
 ### Step 6: Create the exclusions file
 Ask the user: *"What is the exclusions file called for this project type?"* (for most projects: `.gitignore`)
@@ -233,7 +236,7 @@ If yes:
 - Run `git add .`
 - Run `git commit -m "Initial commit"`
 
-If no: skip this step and note that releases can still be published to GitHub via the API without git.
+If no: skip this step and note that releases can still be published to GitHub without git, with `gh release create` and the gh login.
 
 ### Step 8: Create the GitHub repository (if applicable)
 Ask: *"Do you want to create a GitHub repository for this project?"*
@@ -241,13 +244,15 @@ Ask: *"Do you want to create a GitHub repository for this project?"*
 If yes:
 - Ask: *"What should the repository be named?"*
 - Ask: *"Public or private?"*
-- Use `$GITHUB_TOKEN` from `.env` to call the GitHub API and create the repository (this is an API call — the token is read from `.env`, never pasted into chat)
-- Connect the local project to the remote with a **clean HTTPS URL** (`https://github.com/<owner>/<repo>.git`) — no token in the URL. Git pushes/pulls authenticate via the `gh` credential helper (keychain), so no token is needed for transport.
-- Never ask the user to paste the token into chat
+- Run `gh auth status` (never with `--show-token`) to confirm the gh login. If it is not logged in, ask the user to run `gh auth login` in their own terminal and sign in through the browser. Never ask for a token.
+- If git was set up in Step 7, run `gh repo create <name> --private` (or `--public`) `--source=. --remote=origin`. This creates the repository with the gh login and adds `origin` as a **clean HTTPS URL** (`https://github.com/<owner>/<repo>.git`), with no token in the URL. Do not add `--push`: the first push follows the "Before pushing to GitHub" rules below.
+- If git was skipped in Step 7, run `gh repo create <name> --private` (or `--public`) without `--source`.
+- Git pushes and pulls authenticate through the `gh` credential helper (keychain), so no token is needed for transport.
+- Never create a classic personal access token, never put a token in a remote URL, and never ask the user to paste a token into chat.
 
 ### Completion
 After all steps, confirm:
-*"Project [Name] is set up. Here is what was created: [list]. Next steps: add your build command to CLAUDE.md, replace the GITHUB_TOKEN placeholder in .env, and start building. When you are ready to implement your first feature, run Mode D to complete a design-first phase before writing any code."*
+*"Project [Name] is set up. Here is what was created: [list]. Next steps: add your build command to CLAUDE.md and start building. Add a fine-grained GitHub token to .env only if the project's code calls the GitHub API. When you are ready to implement your first feature, run Mode D to complete a design-first phase before writing any code."*
 
 ---
 
@@ -399,7 +404,7 @@ These rules apply throughout every session using this skill:
 
 **Credentials:** Never ask the user to paste a token into chat. Reference `$VARIABLE_NAME` from `.env`. Never embed a token in a git remote URL — use a clean HTTPS remote; git transport is authenticated by the `gh` credential helper (keychain).
 
-**GitHub authentication (starting a new project):** Use a clean HTTPS remote for git — authentication is handled automatically by the `gh` credential helper (no token in the URL). Add a fine-grained, gitignored `.env` token only if the project's own code calls the GitHub API.
+**GitHub authentication (starting a new project):** Use a clean HTTPS remote for git; authentication is handled automatically by the `gh` credential helper (no token in the URL). Create repositories and releases with `gh repo create` and `gh release create`, using the gh login. Never create a classic personal access token. Add a fine-grained, expiring, gitignored `.env` token only if the project's own code calls the GitHub API.
 
 **Archiving before deleting:** Copy to `_archive/` first. Then delete. Then log in CHANGE_LOG.md. Never edit files inside `_archive/`.
 
